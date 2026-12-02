@@ -116,7 +116,7 @@ fun topicIcon(key: String): ImageVector = when (key) {
 
 /**
  * Ilustrasi topik pilihan Noisy (res/drawable-nodpi/topic_*.webp).
- * null = belum ada ilustrasi -> pakai ikon Material [topicIcon] sebagai cadangan.
+ * Semua 19 topik sudah punya ilustrasi; null -> ikon Material [topicIcon] sebagai cadangan topik baru.
  */
 fun topicArt(key: String): Int? = when (key) {
     "animals" -> R.drawable.topic_animals
@@ -132,11 +132,14 @@ fun topicArt(key: String): Int? = when (key) {
     "transport" -> R.drawable.topic_transport
     "actions" -> R.drawable.topic_actions
     "nature" -> R.drawable.topic_nature
+    "abc" -> R.drawable.topic_abc
+    "feelings" -> R.drawable.topic_feelings
+    "greetings" -> R.drawable.topic_greetings
+    "time" -> R.drawable.topic_time
+    "places" -> R.drawable.topic_places
+    "jobs" -> R.drawable.topic_jobs
     else -> null
 }
-
-/** Ilustrasi yang sudah punya latar sendiri: dipotong penuh mengikuti lingkaran. */
-fun topicArtFullBleed(key: String): Boolean = key == "nature"
 
 /** Warna latar lembut avatar (avatar = emoji hewan). */
 val AvatarColors: List<Color> = listOf(

@@ -57,7 +57,6 @@ import com.owebby.webby.ui.Sticker
 import com.owebby.webby.data.Content
 import com.owebby.webby.ui.avatarColor
 import com.owebby.webby.ui.topicArt
-import com.owebby.webby.ui.topicArtFullBleed
 import com.owebby.webby.ui.topicIcon
 import com.owebby.webby.ui.theme.W
 import kotlin.math.cos
@@ -301,19 +300,18 @@ fun Avatar(profile: Profile, size: Dp, modifier: Modifier = Modifier) {
 @Composable
 fun TopicArt(key: String, size: Dp, modifier: Modifier = Modifier, bg: Color = Color.White) {
     val art = topicArt(key)
-    val full = topicArtFullBleed(key)
     Box(
         modifier
             .size(size)
             .clip(CircleShape)
-            .background(if (full) Color.Transparent else bg),
+            .background(bg),
         contentAlignment = Alignment.Center,
     ) {
         if (art != null) {
             Image(
                 painterResource(art), null,
-                contentScale = ContentScale.Crop,
-                modifier = if (full) Modifier.size(size).scale(1.12f) else Modifier.size(size * 0.74f),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(size * 0.74f),
             )
         } else {
             Icon(topicIcon(key), null, tint = W.Purple, modifier = Modifier.size(size * 0.5f))

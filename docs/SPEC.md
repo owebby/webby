@@ -55,4 +55,4 @@ Animals, Colors, Numbers, Fruits, Food & Drinks, My Body, Family, My Home, Schoo
 - **Tahap 3:** topik ABC (huruf + kata awalan, "A is for apple"), Feelings, Greetings, Days & Time, Places, Jobs; 5 cerita/dialog + 3 soal pemahaman.
 - **Tahap 4:** laporan per anak di panel orang tua.
 - Data baru disimpan di kunci SharedPreferences baru (`words`, `days`); kunci lama tidak diubah → update tanpa uninstall aman.
-- Topik baru (ABC, Feelings, Greetings, Days & Time, Places, Jobs) masih memakai ikon Material sampai ada ilustrasi.
+- Semua 19 topik memakai ilustrasi pilihan Noisy (Nature diganti tunas daun, Feelings anak + balon warna).
