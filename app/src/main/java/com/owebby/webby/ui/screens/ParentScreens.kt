@@ -126,7 +126,9 @@ fun ParentGateScreen(onPass: () -> Unit, onBack: () -> Unit) {
 @Composable
 fun ParentScreen(
     store: Store,
+    indonesianVoice: Boolean,
     onEditProfile: (Profile?) -> Unit,
+    onReport: (Profile) -> Unit,
     onBack: () -> Unit,
 ) {
     val s = store.settings
@@ -153,8 +155,8 @@ fun ParentScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
+                        SmallLink("Laporan") { onReport(p) }
                         SmallLink("Ubah") { onEditProfile(p) }
-                        Spacer(Modifier.width(8.dp))
                         SmallLink("Reset", W.Red) { resetTarget = p }
                     }
                     if (resetTarget?.id == p.id) {
@@ -185,6 +187,28 @@ fun ParentScreen(
                     "Matikan kalau anak sudah lebih mahir",
                     s.showTranslation,
                 ) { store.updateSettings(s.copy(showTranslation = it)) }
+                Spacer(Modifier.height(12.dp))
+                ToggleRow(
+                    "Bacakan petunjuk (Bahasa Indonesia)",
+                    if (indonesianVoice) "Untuk anak yang belum lancar membaca"
+                    else "Suara Indonesia belum terpasang di HP: Pengaturan > Text-to-speech",
+                    s.voiceHints,
+                ) { store.updateSettings(s.copy(voiceHints = it)) }
+                Spacer(Modifier.height(12.dp))
+                ToggleRow(
+                    "Efek suara",
+                    "Bunyi saat jawaban benar, salah, dan dapat bintang",
+                    s.sfx,
+                ) { store.updateSettings(s.copy(sfx = it)) }
+            }
+
+            Section("Peta Petualangan")
+            Card {
+                ToggleRow(
+                    "Topik terbuka berurutan",
+                    "Khusus level Little: topik berikutnya terbuka setelah 3 bintang",
+                    s.sequential,
+                ) { store.updateSettings(s.copy(sequential = it)) }
             }
 
             Section("Batas waktu main per hari")
@@ -220,7 +244,8 @@ fun ParentScreen(
             Card {
                 Text(
                     "Webby bekerja sepenuhnya offline: tanpa iklan, tanpa akun, dan tidak mengirim data anak ke mana pun. " +
-                        "Kegiatan Ucapkan memakai pengenal suara Google yang ada di HP.",
+                        "Kegiatan Ucapkan memakai pengenal suara Google yang ada di HP. " +
+                        "Laporan belajar tersimpan di HP ini saja.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

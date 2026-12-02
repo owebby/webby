@@ -27,21 +27,53 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.SlowMotionVideo
 import com.owebby.webby.ui.components.BigButton
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.scale
+import com.owebby.webby.audio.Sfx
 import com.owebby.webby.audio.Speaker
+import com.owebby.webby.data.Word
 import com.owebby.webby.data.Content
 import com.owebby.webby.ui.theme.W
 
 /** Hal-hal yang dibutuhkan semua permainan. */
 class PlayCtx(
     val speaker: Speaker,
+    val sfx: Sfx,
     val showTranslation: Boolean,
+    /** Catat hasil per kata (benar di percobaan pertama / salah) untuk Ulangi Kata & laporan. */
+    val record: (Word, Boolean) -> Unit = { _, _ -> },
 ) {
     fun praise(prefix: String? = null) {
+        sfx.play(Sfx.Kind.CORRECT)
         val p = Content.praise.random()
         speaker.speak(if (prefix != null) "$prefix. $p" else p)
     }
 
-    fun tryAgain() = speaker.speak(Content.tryAgain.random())
+    fun tryAgain() {
+        sfx.play(Sfx.Kind.WRONG)
+        speaker.speak(Content.tryAgain.random())
+    }
+
+    /** Soal pertama: petunjuk Indonesia dulu, lalu teks Inggris. Soal berikutnya: Inggris saja. */
+    fun ask(first: Boolean, hintId: String, en: String) {
+        if (first) speaker.hintThen(hintId, en) else speaker.speak(en)
+    }
+
+    fun tap() = sfx.play(Sfx.Kind.TAP, 0.4f)
+}
+
+/** Animasi "pop" saat jawaban benar. */
+@Composable
+fun popScale(active: Boolean): Float {
+    val v by animateFloatAsState(
+        if (active) 1.06f else 1f,
+        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "pop",
+    )
+    return v
 }
 
 /** Kotak petunjuk berbahasa Indonesia di atas soal. */
@@ -95,6 +127,7 @@ fun TextTile(
     }
     Box(
         modifier
+            .scale(popScale(state == TileState.RIGHT))
             .shadow(if (state == TileState.USED) 0.dp else 2.dp, RoundedCornerShape(16.dp))
             .clip(RoundedCornerShape(16.dp))
             .background(bg)

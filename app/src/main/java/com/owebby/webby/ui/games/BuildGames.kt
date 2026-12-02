@@ -86,7 +86,7 @@ fun SpellGame(topic: Topic, level: Level, ctx: PlayCtx, onFinish: (Int) -> Unit)
 
     LaunchedEffect(idx) {
         delay(400)
-        ctx.speaker.speak(target.en)
+        ctx.ask(idx == 0, "Dengarkan, lalu susun hurufnya", target.en)
     }
 
     GameColumn(idx, rounds.size) {
@@ -139,16 +139,19 @@ fun SpellGame(topic: Topic, level: Level, ctx: PlayCtx, onFinish: (Int) -> Unit)
                             placed++
                             if (placed == letters.length) {
                                 done = true
+                                if (!missed) ctx.record(target, true)
                                 ctx.praise(target.en)
                                 scope.launch {
                                     delay(1800)
                                     if (idx < rounds.lastIndex) idx++ else onFinish(starsFor(mistakes))
                                 }
                             } else {
+                                ctx.tap()
                                 ctx.speaker.speak(ch.uppercase())
                             }
                         } else {
-                            if (!missed) { mistakes++; missed = true }
+                            ctx.sfx.play(com.owebby.webby.audio.Sfx.Kind.WRONG, 0.4f)
+                            if (!missed) { mistakes++; missed = true; ctx.record(target, false) }
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             scope.launch { shaker.shake() }
                         }
@@ -185,7 +188,7 @@ fun SentenceGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
 
     LaunchedEffect(idx) {
         delay(400)
-        ctx.speaker.speak(target.en)
+        ctx.ask(idx == 0, "Dengarkan, lalu susun katanya jadi kalimat", target.en)
     }
 
     GameColumn(idx, rounds.size) {
@@ -240,14 +243,18 @@ fun SentenceGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
                             placed++
                             if (placed == tokens.size) {
                                 done = true
+                                ctx.sfx.play(com.owebby.webby.audio.Sfx.Kind.CORRECT)
                                 ctx.speaker.speak(target.en)
                                 ctx.speaker.speakNext(com.owebby.webby.data.Content.praise.random())
                                 scope.launch {
                                     delay(3000)
                                     if (idx < rounds.lastIndex) idx++ else onFinish(starsFor(mistakes))
                                 }
+                            } else {
+                                ctx.tap()
                             }
                         } else {
+                            ctx.sfx.play(com.owebby.webby.audio.Sfx.Kind.WRONG, 0.4f)
                             if (!missed) { mistakes++; missed = true }
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             scope.launch { shaker.shake() }
@@ -310,12 +317,14 @@ fun SpeakGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
         heard = results.first()
         if (results.any { matches(it, item) }) {
             ok = true
+            item.word?.let { w -> if (attempts == 0) ctx.record(w, true) }
             ctx.praise()
             scope.launch {
                 delay(1700)
                 next(countMistake = attempts > 0)
             }
         } else {
+            if (attempts == 0) item.word?.let { w -> ctx.record(w, false) }
             attempts++
             ctx.tryAgain()
         }
@@ -323,7 +332,7 @@ fun SpeakGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
 
     LaunchedEffect(idx) {
         delay(400)
-        ctx.speaker.speak(item.text)
+        ctx.ask(idx == 0, "Dengarkan dulu, lalu tekan tombol mikrofon dan ucapkan", item.text)
     }
 
     GameColumn(idx, items.size) {

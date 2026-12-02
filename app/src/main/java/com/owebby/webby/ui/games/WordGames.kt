@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,7 +67,7 @@ fun FlashcardsGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
     val word = words[i]
     LaunchedEffect(i) {
         delay(250)
-        ctx.speaker.speak(word.en)
+        ctx.ask(i == 0, "Lihat gambarnya, dengarkan, lalu tirukan ya", word.speech)
     }
     Column(
         Modifier
@@ -88,21 +89,22 @@ fun FlashcardsGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
                     .shadow(4.dp, RoundedCornerShape(32.dp))
                     .clip(RoundedCornerShape(32.dp))
                     .background(W.Card)
-                    .clickable { ctx.speaker.speak(w.en) }
+                    .clickable { ctx.speaker.speak(w.speech) }
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 Pic(w, 170.dp)
                 Spacer(Modifier.height(12.dp))
-                Text(w.en, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, color = W.Ink)
+                Text(w.en, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, color = W.Ink, textAlign = TextAlign.Center)
+                w.hint?.let { Text(it, fontSize = 40.sp) } // gambar petunjuk huruf (ABC)
                 if (ctx.showTranslation) {
-                    Text(w.id, fontSize = 20.sp, color = W.Sub)
+                    Text(w.id, fontSize = 20.sp, color = W.Sub, textAlign = TextAlign.Center)
                 }
             }
         }
         Spacer(Modifier.height(16.dp))
-        SpeakRow(onSpeak = { ctx.speaker.speak(word.en) }, onSlow = { ctx.speaker.speak(word.en, slow = true) })
+        SpeakRow(onSpeak = { ctx.speaker.speak(word.speech) }, onSlow = { ctx.speaker.speak(word.speech, slow = true) })
         Spacer(Modifier.height(16.dp))
         Row(
             Modifier
@@ -110,7 +112,7 @@ fun FlashcardsGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
                 .padding(bottom = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoundIconButton(Icons.Rounded.ChevronLeft, "Sebelumnya", { if (i > 0) i-- }, size = 58.dp, bg = if (i > 0) W.Card else W.Bg, tint = if (i > 0) W.Ink else W.Locked)
+            RoundIconButton(Icons.Rounded.ChevronLeft, "Sebelumnya", { if (i > 0) { ctx.tap(); i-- } }, size = 58.dp, bg = if (i > 0) W.Card else W.Bg, tint = if (i > 0) W.Ink else W.Locked)
             Text(
                 "${i + 1} / ${words.size}",
                 modifier = Modifier.weight(1f),
@@ -118,7 +120,7 @@ fun FlashcardsGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
                 style = MaterialTheme.typography.titleMedium,
             )
             if (i < words.lastIndex) {
-                RoundIconButton(Icons.Rounded.ChevronRight, "Berikutnya", { i++ }, size = 58.dp, bg = W.Yellow)
+                RoundIconButton(Icons.Rounded.ChevronRight, "Berikutnya", { ctx.tap(); i++ }, size = 58.dp, bg = W.Yellow)
             } else {
                 BigButton("Selesai", { onFinish(3) }, color = W.Green, icon = Icons.Rounded.Check)
             }
@@ -130,9 +132,16 @@ fun FlashcardsGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
 // 2. DENGAR & PILIH — dengar kata, ketuk gambar
 // =====================================================================
 @Composable
-fun ListenGame(topic: Topic, level: Level, ctx: PlayCtx, onFinish: (Int) -> Unit) {
+fun ListenGame(
+    topic: Topic,
+    level: Level,
+    ctx: PlayCtx,
+    onFinish: (Int) -> Unit,
+    /** Kalau diisi (sesi Ulangi Kata): soal hanya dari kata-kata ini. */
+    targets: List<Word>? = null,
+) {
     val optionCount = if (level == Level.LITTLE) 3 else 4
-    val rounds = remember { topic.words.shuffled().take(6) }
+    val rounds = remember { targets ?: topic.words.shuffled().take(6) }
     var idx by remember { mutableIntStateOf(0) }
     var mistakes by remember { mutableIntStateOf(0) }
     val target = rounds[idx]
@@ -145,7 +154,7 @@ fun ListenGame(topic: Topic, level: Level, ctx: PlayCtx, onFinish: (Int) -> Unit
 
     LaunchedEffect(idx) {
         delay(400)
-        ctx.speaker.speak(target.en)
+        ctx.ask(idx == 0, "Dengarkan, lalu ketuk gambar yang benar", target.en)
     }
 
     GameColumn(idx, rounds.size) {
@@ -162,12 +171,14 @@ fun ListenGame(topic: Topic, level: Level, ctx: PlayCtx, onFinish: (Int) -> Unit
                 if (solved) return@PicOption
                 if (w == target) {
                     solved = true
+                    if (wrong.isEmpty()) ctx.record(target, true)
                     ctx.praise(target.en)
                     scope.launch {
                         delay(1600)
                         if (idx < rounds.lastIndex) idx++ else onFinish(starsFor(mistakes))
                     }
                 } else {
+                    if (wrong.isEmpty()) ctx.record(target, false)
                     if (w !in wrong) mistakes++
                     wrong = wrong + w
                     ctx.tryAgain()
@@ -181,8 +192,8 @@ fun ListenGame(topic: Topic, level: Level, ctx: PlayCtx, onFinish: (Int) -> Unit
 // 3. TEBAK KATA — lihat gambar, pilih tulisan
 // =====================================================================
 @Composable
-fun PictureGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
-    val rounds = remember { topic.words.shuffled().take(6) }
+fun PictureGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit, targets: List<Word>? = null) {
+    val rounds = remember { targets ?: topic.words.shuffled().take(6) }
     var idx by remember { mutableIntStateOf(0) }
     var mistakes by remember { mutableIntStateOf(0) }
     val target = rounds[idx]
@@ -192,6 +203,8 @@ fun PictureGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
     var solved by remember(idx) { mutableStateOf(false) }
     var wrong by remember(idx) { mutableStateOf(setOf<Word>()) }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) { ctx.speaker.hint("Ini apa ya? Pilih tulisan yang benar") }
 
     GameColumn(idx, rounds.size) {
         Instruction("Ini apa ya? Pilih tulisan yang benar")
@@ -217,12 +230,14 @@ fun PictureGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
                     if (solved) return@TextTile
                     if (w == target) {
                         solved = true
+                        if (wrong.isEmpty()) ctx.record(target, true)
                         ctx.praise(target.en)
                         scope.launch {
                             delay(1600)
                             if (idx < rounds.lastIndex) idx++ else onFinish(starsFor(mistakes))
                         }
                     } else {
+                        if (wrong.isEmpty()) ctx.record(target, false)
                         if (w !in wrong) mistakes++
                         wrong = wrong + w
                         ctx.tryAgain()
@@ -255,9 +270,12 @@ fun MemoryGame(topic: Topic, level: Level, ctx: PlayCtx, onFinish: (Int) -> Unit
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
+    LaunchedEffect(Unit) { ctx.speaker.hint("Buka dua kartu. Cari gambar dan katanya") }
+
     fun tap(i: Int) {
         val c = cards[i]
         if (busy || i in open || c.word in matched) return
+        ctx.sfx.play(com.owebby.webby.audio.Sfx.Kind.FLIP, 0.5f)
         ctx.speaker.speak(c.word.en)
         val nowOpen = open + i
         open = nowOpen
@@ -265,6 +283,7 @@ fun MemoryGame(topic: Topic, level: Level, ctx: PlayCtx, onFinish: (Int) -> Unit
             val a = cards[nowOpen[0]]
             val b = cards[nowOpen[1]]
             if (a.word == b.word) {
+                ctx.sfx.play(com.owebby.webby.audio.Sfx.Kind.CORRECT, 0.5f)
                 matched = matched + a.word
                 open = emptyList()
                 if (matched.size == pairs.size) {
@@ -285,7 +304,9 @@ fun MemoryGame(topic: Topic, level: Level, ctx: PlayCtx, onFinish: (Int) -> Unit
                 busy = true
                 mistakes++
                 scope.launch {
-                    delay(1000)
+                    delay(600)
+                    ctx.sfx.play(com.owebby.webby.audio.Sfx.Kind.WRONG, 0.4f)
+                    delay(400)
                     open = emptyList()
                     busy = false
                 }
@@ -384,6 +405,7 @@ fun PicOption(word: Word, state: TileState, showLabel: Boolean, modifier: Modifi
     Column(
         modifier
             .aspectRatio(1f)
+            .scale(popScale(state == TileState.RIGHT))
             .shadow(3.dp, RoundedCornerShape(24.dp))
             .clip(RoundedCornerShape(24.dp))
             .background(bg)

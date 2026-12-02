@@ -13,7 +13,16 @@ data class Word(
     val id: String,
     val pic: String,
     val swatch: Long? = null,
-)
+    /** Kalimat yang dibacakan di Kartu Kata (mis. "A. A is for apple."). Default: [en]. */
+    val say: String? = null,
+    /** Gambar petunjuk kecil di Kartu Kata (mis. 🍎 untuk huruf A). */
+    val hint: String? = null,
+) {
+    val speech: String get() = say ?: en
+
+    /** Kunci unik untuk statistik kata ("orange" warna ≠ "orange" buah). */
+    val key: String get() = "$en|${swatch ?: pic}"
+}
 
 data class Sentence(val en: String, val id: String) {
     /** Potongan kata untuk Susun Kalimat (tanda baca akhir dibuang). */
@@ -28,6 +37,8 @@ data class Topic(
     val color: Long,
     val words: List<Word>,
     val sentences: List<Sentence>,
+    /** Topik huruf (ABC): kegiatan dibatasi ke Kartu Kata & Dengar-Pilih. */
+    val isAbc: Boolean = false,
 ) {
     /** Kata yang cocok untuk Eja Kata: hanya huruf. */
     fun spellable(maxLen: Int): List<Word> =
@@ -40,7 +51,10 @@ object Content {
     private fun c(en: String, id: String, color: Long) = Word(en, id, "", color)
     private fun s(en: String, id: String) = Sentence(en, id)
 
-    val topics: List<Topic> = listOf(
+    /** Urutan = urutan Peta Petualangan. */
+    val topics: List<Topic> by lazy { listOf(ContentMore.abc) + core + ContentMore.extra }
+
+    private val core: List<Topic> = listOf(
         Topic(
             "animals", "Animals", "Hewan", 0xFFFFE0B2,
             listOf(
@@ -254,9 +268,18 @@ object Content {
 
     fun topic(key: String): Topic = topics.first { it.key == key }
 
+    private val byKey: Map<String, Word> by lazy { topics.flatMap { it.words }.associateBy { it.key } }
+    fun wordByKey(key: String): Word? = byKey[key]
+
     /** Hadiah stiker: 1 stiker tiap [STARS_PER_STICKER] bintang (gambar stiker ada di ui/WebbyIcons.kt). */
     const val STARS_PER_STICKER = 5
     const val STICKER_COUNT = 30
+
+    /** Avatar anak: emoji hewan lucu (pilihan Noisy). */
+    val avatars: List<String> = listOf("🦊", "🐼", "🐯", "🐰", "🐨", "🦁", "🐸", "🐵", "🦄", "🐧")
+
+    /** Profil yang dibuat di build #3 menyimpan indeks warna ("0".."7") -> dipetakan ke hewan. */
+    fun avatarOf(stored: String): String = stored.toIntOrNull()?.let { avatars[it % avatars.size] } ?: stored
 
     val praise = listOf("Great job!", "Well done!", "Awesome!", "You got it!", "Super!", "Excellent!")
     val tryAgain = listOf("Try again!", "Oops, try again!", "Almost! Try again!")

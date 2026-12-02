@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,6 +34,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -50,7 +54,11 @@ import androidx.compose.ui.unit.sp
 import com.owebby.webby.data.Profile
 import com.owebby.webby.data.Word
 import com.owebby.webby.ui.Sticker
+import com.owebby.webby.data.Content
 import com.owebby.webby.ui.avatarColor
+import com.owebby.webby.ui.topicArt
+import com.owebby.webby.ui.topicArtFullBleed
+import com.owebby.webby.ui.topicIcon
 import com.owebby.webby.ui.theme.W
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -136,10 +144,16 @@ fun Pic(word: Word, size: Dp, modifier: Modifier = Modifier) {
                     .border(2.dp, W.Line, CircleShape)
             )
         } else {
-            val isNumber = word.pic.all { it.isDigit() }
+            // Teks (angka, huruf "Aa", hari "Mon") vs emoji: ukuran font disesuaikan panjangnya.
+            val isText = word.pic.all { it.isLetterOrDigit() }
+            val k = when {
+                !isText -> 0.68f
+                word.pic.length <= 2 -> 0.6f
+                else -> 0.36f
+            }
             Text(
                 word.pic,
-                fontSize = (size.value * if (isNumber) 0.6f else 0.68f).sp,
+                fontSize = (size.value * k).sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = W.Purple,
                 textAlign = TextAlign.Center,
@@ -269,7 +283,7 @@ fun Chip(text: String, icon: ImageVector? = null, tint: Color = W.Star, bg: Colo
     }
 }
 
-/** Avatar anak: lingkaran warna + inisial nama. */
+/** Avatar anak: emoji hewan dalam lingkaran berlatar lembut. */
 @Composable
 fun Avatar(profile: Profile, size: Dp, modifier: Modifier = Modifier) {
     Box(
@@ -279,12 +293,31 @@ fun Avatar(profile: Profile, size: Dp, modifier: Modifier = Modifier) {
             .background(avatarColor(profile)),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            profile.name.trim().take(1).uppercase().ifEmpty { "?" },
-            color = Color.White,
-            fontSize = (size.value * 0.44f).sp,
-            fontWeight = FontWeight.ExtraBold,
-        )
+        Text(Content.avatarOf(profile.avatar), fontSize = (size.value * 0.56f).sp)
+    }
+}
+
+/** Ilustrasi topik (gambar dari Noisy), atau ikon Material kalau belum ada. */
+@Composable
+fun TopicArt(key: String, size: Dp, modifier: Modifier = Modifier, bg: Color = Color.White) {
+    val art = topicArt(key)
+    val full = topicArtFullBleed(key)
+    Box(
+        modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(if (full) Color.Transparent else bg),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (art != null) {
+            Image(
+                painterResource(art), null,
+                contentScale = ContentScale.Crop,
+                modifier = if (full) Modifier.size(size).scale(1.12f) else Modifier.size(size * 0.74f),
+            )
+        } else {
+            Icon(topicIcon(key), null, tint = W.Purple, modifier = Modifier.size(size * 0.5f))
+        }
     }
 }
 

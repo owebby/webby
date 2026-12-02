@@ -48,3 +48,11 @@ Animals, Colors, Numbers, Fruits, Food & Drinks, My Body, Family, My Home, Schoo
 - Suara: `android.speech.tts.TextToSpeech` (en-US). Ucapkan: `RecognizerIntent` (bahasa en-US, prefer offline).
 - minSdk 24, target/compileSdk 35. Tanpa izin internet, tanpa izin mikrofon (pengenal suara ditangani app Google).
 - Build: GitHub Actions → APK debug sebagai artifact.
+
+## v1.1 — Tahap 1–4 (Des 2026)
+- **Tahap 1:** ikon topik ilustrasi (13 dari Noisy, `res/drawable-nodpi/topic_*.webp`), avatar emoji hewan, efek suara (`res/raw/sfx_*.wav`, sintetis), animasi pop + konfeti, petunjuk dibacakan Bahasa Indonesia (TTS id-ID kedua; dilewati bila suara tidak ada).
+- **Tahap 2:** Peta Petualangan (zig-zag; Little + mode berurutan: buka topik berikutnya setelah 3 bintang), Ulangi Kata (statistik per kata: benar percobaan pertama / salah), misi harian 3 kegiatan → streak.
+- **Tahap 3:** topik ABC (huruf + kata awalan, "A is for apple"), Feelings, Greetings, Days & Time, Places, Jobs; 5 cerita/dialog + 3 soal pemahaman.
+- **Tahap 4:** laporan per anak di panel orang tua.
+- Data baru disimpan di kunci SharedPreferences baru (`words`, `days`); kunci lama tidak diubah → update tanpa uninstall aman.
+- Topik baru (ABC, Feelings, Greetings, Days & Time, Places, Jobs) masih memakai ikon Material sampai ada ilustrasi.

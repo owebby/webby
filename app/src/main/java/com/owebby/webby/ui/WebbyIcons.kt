@@ -51,8 +51,15 @@ import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Toys
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.EmojiEmotions
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.SortByAlpha
+import androidx.compose.material.icons.rounded.Work
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.owebby.webby.R
 import com.owebby.webby.data.Activity
 import com.owebby.webby.data.Level
 import com.owebby.webby.data.Profile
@@ -94,19 +101,48 @@ fun topicIcon(key: String): ImageVector = when (key) {
     "clothes" -> Icons.Rounded.Checkroom
     "transport" -> Icons.Rounded.DirectionsCar
     "actions" -> Icons.Rounded.DirectionsRun
+    "abc" -> Icons.Rounded.SortByAlpha
+    "feelings" -> Icons.Rounded.EmojiEmotions
+    "greetings" -> Icons.Rounded.Forum
+    "time" -> Icons.Rounded.Schedule
+    "places" -> Icons.Rounded.Place
+    "jobs" -> Icons.Rounded.Work
     else -> Icons.Rounded.Park
 }
 
-/** Warna avatar anak (pengganti avatar emoji): lingkaran warna + inisial nama. */
+/**
+ * Ilustrasi topik pilihan Noisy (res/drawable-nodpi/topic_*.webp).
+ * null = belum ada ilustrasi -> pakai ikon Material [topicIcon] sebagai cadangan.
+ */
+fun topicArt(key: String): Int? = when (key) {
+    "animals" -> R.drawable.topic_animals
+    "colors" -> R.drawable.topic_colors
+    "numbers" -> R.drawable.topic_numbers
+    "fruits" -> R.drawable.topic_fruits
+    "food" -> R.drawable.topic_food
+    "body" -> R.drawable.topic_body
+    "family" -> R.drawable.topic_family
+    "home" -> R.drawable.topic_home
+    "school" -> R.drawable.topic_school
+    "clothes" -> R.drawable.topic_clothes
+    "transport" -> R.drawable.topic_transport
+    "actions" -> R.drawable.topic_actions
+    "nature" -> R.drawable.topic_nature
+    else -> null
+}
+
+/** Ilustrasi yang sudah punya latar sendiri: dipotong penuh mengikuti lingkaran. */
+fun topicArtFullBleed(key: String): Boolean = key == "nature"
+
+/** Warna latar lembut avatar (avatar = emoji hewan). */
 val AvatarColors: List<Color> = listOf(
     Color(0xFF6C4BE0), Color(0xFFFF7A59), Color(0xFF2EB67D), Color(0xFF2F80ED),
     Color(0xFFF2A100), Color(0xFFE84393), Color(0xFF00A8A8), Color(0xFF8E5A3C),
 )
 
 fun avatarColor(p: Profile): Color {
-    // Profil lama menyimpan emoji; tetap dapat warna yang stabil.
     val i = p.avatar.toIntOrNull() ?: abs(p.avatar.hashCode())
-    return AvatarColors[i % AvatarColors.size]
+    return AvatarColors[i % AvatarColors.size].copy(alpha = 0.18f)
 }
 
 /** Stiker hadiah: ikon dalam lingkaran berwarna; diketuk = dibacakan namanya. */

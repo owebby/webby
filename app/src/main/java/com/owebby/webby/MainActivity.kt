@@ -6,6 +6,7 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.owebby.webby.audio.Sfx
 import com.owebby.webby.audio.Speaker
 import com.owebby.webby.data.Store
 import com.owebby.webby.ui.theme.WebbyTheme
@@ -14,6 +15,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var store: Store
     private lateinit var speaker: Speaker
+    private lateinit var sfx: Sfx
 
     // Penghitung waktu main (untuk batas harian). Hanya jalan saat app tampil di layar.
     private val handler = Handler(Looper.getMainLooper())
@@ -31,9 +33,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         store = Store(applicationContext)
         speaker = Speaker(applicationContext)
+        sfx = Sfx(applicationContext)
         setContent {
             WebbyTheme {
-                WebbyApp(store, speaker)
+                WebbyApp(store, speaker, sfx)
             }
         }
     }
@@ -52,6 +55,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         speaker.shutdown()
+        sfx.release()
         super.onDestroy()
     }
 }
