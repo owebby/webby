@@ -1,0 +1,131 @@
+package com.owebby.webby.ui.games
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.owebby.webby.audio.Speaker
+import com.owebby.webby.data.Content
+import com.owebby.webby.ui.components.RoundIconButton
+import com.owebby.webby.ui.theme.W
+
+/** Hal-hal yang dibutuhkan semua permainan. */
+class PlayCtx(
+    val speaker: Speaker,
+    val showTranslation: Boolean,
+) {
+    fun praise(prefix: String? = null) {
+        val p = Content.praise.random()
+        speaker.speak(if (prefix != null) "$prefix. $p" else p)
+    }
+
+    fun tryAgain() = speaker.speak(Content.tryAgain.random())
+}
+
+/** Kotak petunjuk berbahasa Indonesia di atas soal. */
+@Composable
+fun Instruction(text: String) {
+    Text(
+        text,
+        style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+        color = W.Sub,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+    )
+}
+
+/** Tombol 🔊 (normal) dan 🐢 (lambat). */
+@Composable
+fun SpeakRow(onSpeak: () -> Unit, onSlow: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+    ) {
+        RoundIconButton("🔊", onSpeak, size = 64.dp, bg = W.PurpleSoft)
+        RoundIconButton("🐢", onSlow, size = 64.dp, bg = W.PurpleSoft)
+    }
+}
+
+enum class TileState { IDLE, RIGHT, WRONG, USED }
+
+/** Ubin teks yang bisa diketuk (huruf / kata). */
+@Composable
+fun TextTile(
+    text: String,
+    state: TileState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    fontSize: Int = 22,
+) {
+    val (bg, border, fg) = when (state) {
+        TileState.IDLE -> Triple(W.Card, W.Line, W.Ink)
+        TileState.RIGHT -> Triple(W.GreenSoft, W.Green, W.Ink)
+        TileState.WRONG -> Triple(W.RedSoft, W.Red, W.Ink)
+        TileState.USED -> Triple(W.Bg, W.Bg, Color.Transparent)
+    }
+    Box(
+        modifier
+            .shadow(if (state == TileState.USED) 0.dp else 2.dp, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(bg)
+            .border(2.dp, border, RoundedCornerShape(16.dp))
+            .clickable(enabled = state != TileState.USED, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, fontSize = fontSize.sp, fontWeight = FontWeight.ExtraBold, color = fg)
+    }
+}
+
+/** FlowRow sederhana (rata tengah) tanpa API eksperimental. */
+@Composable
+fun SimpleFlow(modifier: Modifier = Modifier, spacing: Dp = 8.dp, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val sp = spacing.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val placeables = measurables.map { it.measure(loose) }
+        val rows = mutableListOf<List<Placeable>>()
+        var cur = mutableListOf<Placeable>()
+        var w = 0
+        placeables.forEach { p ->
+            if (cur.isNotEmpty() && w + sp + p.width > constraints.maxWidth) {
+                rows += cur; cur = mutableListOf(); w = 0
+            }
+            w += (if (cur.isEmpty()) 0 else sp) + p.width
+            cur += p
+        }
+        if (cur.isNotEmpty()) rows += cur
+        val heights = rows.map { r -> r.maxOf { it.height } }
+        val total = heights.sum() + sp * (rows.size - 1).coerceAtLeast(0)
+        layout(constraints.maxWidth, total.coerceAtLeast(constraints.minHeight)) {
+            var y = 0
+            rows.forEachIndexed { ri, r ->
+                val rowW = r.sumOf { it.width } + sp * (r.size - 1)
+                var x = ((constraints.maxWidth - rowW) / 2).coerceAtLeast(0)
+                r.forEach { it.placeRelative(x, y); x += it.width + sp }
+                y += heights[ri] + sp
+            }
+        }
+    }
+}

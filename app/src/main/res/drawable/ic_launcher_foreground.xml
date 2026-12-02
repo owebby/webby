@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Webby, laba-laba ungu. Kanvas 108x108, isi berada di zona aman tengah 72x72. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- benang -->
+    <path android:strokeColor="#FF4A3399" android:strokeWidth="2" android:pathData="M54,18 L54,34" />
+    <!-- kaki kiri -->
+    <path android:strokeColor="#FF4A3399" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:pathData="M38,50 Q28,42 24,48 M36,58 Q26,56 22,62 M37,65 Q28,70 26,77 M41,71 Q35,79 36,85" />
+    <!-- kaki kanan -->
+    <path android:strokeColor="#FF4A3399" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:pathData="M70,50 Q80,42 84,48 M72,58 Q82,56 86,62 M71,65 Q80,70 82,77 M67,71 Q73,79 72,85" />
+    <!-- badan -->
+    <path android:fillColor="#FF6C4BE0"
+        android:pathData="M54,34 a22,23 0 1,0 0.01,0 Z" />
+    <!-- mata -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M46,46 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M62,46 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <path android:fillColor="#FF1E1B3A" android:pathData="M47,47 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path android:fillColor="#FF1E1B3A" android:pathData="M63,47 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <!-- pipi -->
+    <path android:fillColor="#FFFF8FB1" android:pathData="M41,60 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path android:fillColor="#FFFF8FB1" android:pathData="M67,60 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <!-- senyum -->
+    <path android:strokeColor="#FF1E1B3A" android:strokeWidth="2.5" android:strokeLineCap="round"
+        android:pathData="M48,61 Q54,67 60,61" />
+</vector>
