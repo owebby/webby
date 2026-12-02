@@ -23,6 +23,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CardGiftcard
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -50,7 +59,13 @@ import com.owebby.webby.data.Level
 import com.owebby.webby.data.Profile
 import com.owebby.webby.data.Store
 import com.owebby.webby.data.Topic
+import com.owebby.webby.ui.AvatarColors
+import com.owebby.webby.ui.Stickers
+import com.owebby.webby.ui.icon
+import com.owebby.webby.ui.topicIcon
+import com.owebby.webby.ui.components.Avatar
 import com.owebby.webby.ui.components.BigButton
+import com.owebby.webby.ui.components.StickerBadge
 import com.owebby.webby.ui.components.Chip
 import com.owebby.webby.ui.components.Mascot
 import com.owebby.webby.ui.components.Mood
@@ -78,7 +93,7 @@ fun ProfilesScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            RoundIconButton("🔒", onParent, size = 44.dp)
+            RoundIconButton(Icons.Rounded.Lock, "Orang tua", onParent, size = 44.dp, tint = W.Sub)
         }
         Mascot(140.dp)
         Text("Webby", style = MaterialTheme.typography.headlineLarge, color = W.Purple)
@@ -97,11 +112,12 @@ fun ProfilesScreen(
                             .padding(vertical = 18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(p.avatar, fontSize = 54.sp)
+                        Avatar(p, 68.dp)
+                        Spacer(Modifier.height(8.dp))
                         Text(p.name, style = MaterialTheme.typography.titleLarge)
-                        Text("${p.level.emoji} ${p.level.title}", style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.height(6.dp))
-                        Chip("⭐ ${store.totalStars(p.id)}")
+                        LevelLabel(p.level)
+                        Spacer(Modifier.height(8.dp))
+                        Chip("${store.totalStars(p.id)}", Icons.Rounded.Star)
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -126,7 +142,8 @@ fun EditProfileScreen(
     onBack: (() -> Unit)?,
 ) {
     var name by remember { mutableStateOf(existing?.name ?: "") }
-    var avatar by remember { mutableStateOf(existing?.avatar ?: Content.avatars.first()) }
+    // avatar = indeks warna (profil lama berisi emoji -> mulai dari warna pertama)
+    var avatar by remember { mutableStateOf(existing?.avatar?.takeIf { it.toIntOrNull() != null } ?: "0") }
     var level by remember { mutableStateOf(existing?.level ?: Level.LITTLE) }
     var confirmDelete by remember { mutableStateOf(false) }
 
@@ -143,7 +160,7 @@ fun EditProfileScreen(
                     Mascot(90.dp)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "Halo! Aku Webby 👋\nAyo buat profil untuk si kecil.",
+                        "Halo! Aku Webby.\nAyo buat profil untuk si kecil.",
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
@@ -160,19 +177,28 @@ fun EditProfileScreen(
                 shape = RoundedCornerShape(16.dp),
             )
             Spacer(Modifier.height(18.dp))
-            Label("Pilih teman")
-            Content.avatars.chunked(5).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    row.forEach { a ->
+            Label("Pilih warna")
+            AvatarColors.indices.chunked(4).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    row.forEach { idx ->
+                        val sel = avatar == idx.toString()
                         Box(
                             Modifier
-                                .size(56.dp)
+                                .size(60.dp)
+                                .border(3.dp, if (sel) W.Ink else W.Bg, CircleShape)
+                                .padding(5.dp)
                                 .clip(CircleShape)
-                                .background(if (a == avatar) W.PurpleSoft else W.Card)
-                                .border(3.dp, if (a == avatar) W.Purple else W.Line, CircleShape)
-                                .clickable { avatar = a },
+                                .background(AvatarColors[idx])
+                                .clickable { avatar = idx.toString() },
                             contentAlignment = Alignment.Center,
-                        ) { Text(a, fontSize = 30.sp) }
+                        ) {
+                            if (sel) {
+                                Text(
+                                    name.trim().take(1).uppercase().ifEmpty { "A" },
+                                    color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
+                                )
+                            }
+                        }
                     }
                 }
                 Spacer(Modifier.height(10.dp))
@@ -192,7 +218,15 @@ fun EditProfileScreen(
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(l.emoji, fontSize = 32.sp)
+                    Box(
+                        Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(if (sel) W.Purple else W.Bg),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(l.icon, null, tint = if (sel) Color.White else W.Sub, modifier = Modifier.size(24.dp))
+                    }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(l.title, style = MaterialTheme.typography.titleMedium)
@@ -201,7 +235,7 @@ fun EditProfileScreen(
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
-                    if (sel) Text("✓", fontSize = 22.sp, color = W.Purple, fontWeight = FontWeight.Bold)
+                    if (sel) Icon(Icons.Rounded.Check, "Dipilih", tint = W.Purple)
                 }
             }
             Spacer(Modifier.height(20.dp))
@@ -266,22 +300,15 @@ fun HomeScreen(
             .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(W.Card)
-                    .clickable(onClick = onSwitch),
-                contentAlignment = Alignment.Center,
-            ) { Text(profile.avatar, fontSize = 28.sp) }
+            Avatar(profile, 48.dp, Modifier.clickable(onClick = onSwitch))
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text("Hai, ${profile.name}!", style = MaterialTheme.typography.titleLarge)
-                Text("${profile.level.emoji} ${profile.level.title}", style = MaterialTheme.typography.bodyMedium)
+                LevelLabel(profile.level)
             }
-            Chip("🔥 ${store.streak(profile.id)}")
+            Chip("${store.streak(profile.id)}", Icons.Rounded.LocalFireDepartment, tint = Color(0xFFFF7A00))
             Spacer(Modifier.width(6.dp))
-            Chip("⭐ ${store.totalStars(profile.id)}")
+            Chip("${store.totalStars(profile.id)}", Icons.Rounded.Star)
         }
         Spacer(Modifier.height(14.dp))
 
@@ -320,12 +347,12 @@ fun HomeScreen(
             Column(Modifier.weight(1f)) {
                 Text("Buku Stiker", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                 Text(
-                    if (unlocked >= Content.stickers.size) "Semua stiker terkumpul! 🏆"
-                    else "$unlocked/${Content.stickers.size} stiker · $toNext ⭐ lagi untuk stiker baru",
+                    if (unlocked >= Content.STICKER_COUNT) "Semua stiker sudah terkumpul!"
+                    else "$unlocked/${Content.STICKER_COUNT} stiker · $toNext bintang lagi untuk stiker baru",
                     color = Color.White.copy(alpha = 0.9f), fontSize = 14.sp,
                 )
             }
-            Text("›", color = Color.White, fontSize = 34.sp)
+            Icon(Icons.Rounded.ChevronRight, null, tint = Color.White, modifier = Modifier.size(30.dp))
         }
         Spacer(Modifier.height(18.dp))
         Text("Pilih topik", style = MaterialTheme.typography.titleLarge)
@@ -345,12 +372,24 @@ fun HomeScreen(
                             .clickable { onTopic(t) }
                             .padding(14.dp),
                     ) {
-                        Text(t.emoji, fontSize = 42.sp)
-                        Spacer(Modifier.height(4.dp))
+                        Box(
+                            Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.7f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(topicIcon(t.key), null, tint = W.Ink, modifier = Modifier.size(26.dp))
+                        }
+                        Spacer(Modifier.height(10.dp))
                         Text(t.en, style = MaterialTheme.typography.titleMedium)
                         Text(t.id, fontSize = 13.sp, color = W.Ink.copy(alpha = 0.65f))
                         Spacer(Modifier.height(8.dp))
-                        Text("⭐ $got / $maxPerTopic", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = W.Ink)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Star, null, tint = W.Star, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(3.dp))
+                            Text("$got / $maxPerTopic", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = W.Ink)
+                        }
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -376,7 +415,7 @@ fun TopicScreen(
         it.availableFor(profile.level) && (it != Activity.SPEAK || recognizerAvailable)
     }
     Column(Modifier.fillMaxSize()) {
-        TopBar("${topic.emoji}  ${topic.en}", onBack)
+        TopBar(topic.en, onBack)
         Column(
             Modifier
                 .fillMaxSize()
@@ -404,7 +443,7 @@ fun TopicScreen(
                             .clip(RoundedCornerShape(16.dp))
                             .background(Color(topic.color)),
                         contentAlignment = Alignment.Center,
-                    ) { Text(a.emoji, fontSize = 28.sp) }
+                    ) { Icon(a.icon, null, tint = W.Ink, modifier = Modifier.size(28.dp)) }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(a.title, style = MaterialTheme.typography.titleMedium)
@@ -416,7 +455,7 @@ fun TopicScreen(
             if (profile.level == Level.STAR && !recognizerAvailable) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "🎤 Ucapkan disembunyikan: HP ini belum punya pengenal suara (aplikasi Google).",
+                    "Kegiatan Ucapkan disembunyikan: HP ini belum punya pengenal suara (aplikasi Google).",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -470,23 +509,27 @@ fun ResultScreen(
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             repeat(3) { i ->
-                Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
-                    Text("★", fontSize = 64.sp, color = W.Locked)
-                    Text("★", fontSize = 64.sp, color = W.Star, modifier = Modifier.scale(scales[i].value))
+                Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Star, null, tint = W.Locked, modifier = Modifier.size(76.dp))
+                    Icon(Icons.Rounded.Star, null, tint = W.Star, modifier = Modifier.size(76.dp).scale(scales[i].value))
                 }
             }
         }
         if (newStickers > 0) {
             Spacer(Modifier.height(20.dp))
-            Text(
-                "🎁 Kamu dapat $newStickers stiker baru!",
-                style = MaterialTheme.typography.titleLarge,
-                color = W.Purple,
-                textAlign = TextAlign.Center,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.CardGiftcard, null, tint = W.Purple, modifier = Modifier.size(28.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "Kamu dapat $newStickers stiker baru!",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = W.Purple,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
         Spacer(Modifier.height(36.dp))
-        BigButton("Main lagi 🔁", onAgain, Modifier.fillMaxWidth(), color = W.Yellow, textColor = W.Ink)
+        BigButton("Main lagi", onAgain, Modifier.fillMaxWidth(), color = W.Yellow, textColor = W.Ink, icon = Icons.Rounded.Replay)
         Spacer(Modifier.height(12.dp))
         BigButton("Pilih kegiatan lain", onDone, Modifier.fillMaxWidth())
     }
@@ -499,7 +542,7 @@ fun ResultScreen(
 fun StickersScreen(store: Store, profile: Profile, speaker: Speaker, onBack: () -> Unit) {
     val unlocked = store.stickersUnlocked(profile.id)
     Column(Modifier.fillMaxSize()) {
-        TopBar("Buku Stiker", onBack) { Chip("$unlocked/${Content.stickers.size}") }
+        TopBar("Buku Stiker", onBack) { Chip("$unlocked/${Content.STICKER_COUNT}") }
         Column(
             Modifier
                 .fillMaxSize()
@@ -507,41 +550,48 @@ fun StickersScreen(store: Store, profile: Profile, speaker: Speaker, onBack: () 
                 .padding(horizontal = 20.dp),
         ) {
             Text(
-                "Kumpulkan ${Content.STARS_PER_STICKER} ⭐ untuk membuka 1 stiker.",
+                "Kumpulkan ${Content.STARS_PER_STICKER} bintang untuk membuka 1 stiker.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(14.dp))
-            Content.stickers.withIndex().chunked(5).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { (i, s) ->
+            Stickers.withIndex().chunked(4).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { (i, st) ->
                         val open = i < unlocked
-                        Box(
+                        Column(
                             Modifier
                                 .weight(1f)
-                                .aspectRatio(1f)
                                 .clip(RoundedCornerShape(18.dp))
-                                .background(if (open) W.Card else W.Locked.copy(alpha = 0.5f))
-                                .border(2.dp, if (open) W.Yellow else W.Line, RoundedCornerShape(18.dp))
-                                .clickable(enabled = open) { speaker.speak(stickerName(s)) },
-                            contentAlignment = Alignment.Center,
+                                .background(W.Card)
+                                .border(1.dp, W.Line, RoundedCornerShape(18.dp))
+                                .clickable(enabled = open) { speaker.speak(st.name) }
+                                .padding(vertical = 12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text(if (open) s else "?", fontSize = if (open) 34.sp else 22.sp, color = W.Sub, fontWeight = FontWeight.Bold)
+                            StickerBadge(st, 52.dp, open)
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                if (open) st.name else "?",
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                color = if (open) W.Ink else W.Sub, maxLines = 1,
+                            )
                         }
                     }
+                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
             }
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
 
-/** Nama Inggris stiker supaya ketukan stiker juga jadi latihan kosakata. */
-private fun stickerName(s: String): String = when (s) {
-    "🐶" -> "dog"; "🐱" -> "cat"; "🐰" -> "rabbit"; "🦊" -> "fox"; "🐻" -> "bear"
-    "🐼" -> "panda"; "🐨" -> "koala"; "🐯" -> "tiger"; "🦁" -> "lion"; "🐮" -> "cow"
-    "🐷" -> "pig"; "🐸" -> "frog"; "🐵" -> "monkey"; "🐔" -> "chicken"; "🐧" -> "penguin"
-    "🐦" -> "bird"; "🦉" -> "owl"; "🦄" -> "unicorn"; "🐝" -> "bee"; "🦋" -> "butterfly"
-    "🐢" -> "turtle"; "🐙" -> "octopus"; "🐬" -> "dolphin"; "🐳" -> "whale"; "🦀" -> "crab"
-    "🌻" -> "sunflower"; "🍦" -> "ice cream"; "🚀" -> "rocket"; "🌈" -> "rainbow"; "🏆" -> "trophy"
-    else -> "sticker"
+/** Label level: ikon + nama level. */
+@Composable
+private fun LevelLabel(level: Level) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(level.icon, null, tint = W.Sub, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(level.title, style = MaterialTheme.typography.bodyMedium)
+    }
 }

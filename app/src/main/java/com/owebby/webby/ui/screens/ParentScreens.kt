@@ -16,6 +16,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Backspace
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -34,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.owebby.webby.data.Profile
 import com.owebby.webby.data.Store
+import com.owebby.webby.ui.components.Avatar
 import com.owebby.webby.ui.components.BigButton
 import com.owebby.webby.ui.components.Mascot
 import com.owebby.webby.ui.components.Mood
@@ -76,7 +81,7 @@ fun ParentGateScreen(onPass: () -> Unit, onBack: () -> Unit) {
                 Text(input.ifEmpty { " " }, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = W.Ink)
             }
             Spacer(Modifier.height(16.dp))
-            val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK")
+            val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "DEL", "0", "OK")
             keys.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { k ->
@@ -89,7 +94,7 @@ fun ParentGateScreen(onPass: () -> Unit, onBack: () -> Unit) {
                                 .clickable {
                                     wrong = false
                                     when (k) {
-                                        "⌫" -> input = input.dropLast(1)
+                                        "DEL" -> input = input.dropLast(1)
                                         "OK" -> if (input.toIntOrNull() == a * b) onPass() else {
                                             wrong = true; input = ""
                                         }
@@ -98,10 +103,14 @@ fun ParentGateScreen(onPass: () -> Unit, onBack: () -> Unit) {
                                 },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(
-                                k, fontSize = 22.sp, fontWeight = FontWeight.Bold,
-                                color = if (k == "OK") androidx.compose.ui.graphics.Color.White else W.Ink,
-                            )
+                            if (k == "DEL") {
+                                Icon(Icons.AutoMirrored.Rounded.Backspace, "Hapus", tint = W.Ink)
+                            } else {
+                                Text(
+                                    k, fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                                    color = if (k == "OK") androidx.compose.ui.graphics.Color.White else W.Ink,
+                                )
+                            }
                         }
                     }
                 }
@@ -135,12 +144,12 @@ fun ParentScreen(
             store.profiles.forEach { p ->
                 Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(p.avatar, fontSize = 32.sp)
+                        Avatar(p, 44.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(p.name, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "${p.level.emoji} ${p.level.title} · ⭐ ${store.totalStars(p.id)} · 🔥 ${store.streak(p.id)} hari",
+                                "${p.level.title} · ${store.totalStars(p.id)} bintang · streak ${store.streak(p.id)} hari",
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
@@ -211,7 +220,7 @@ fun ParentScreen(
             Card {
                 Text(
                     "Webby bekerja sepenuhnya offline: tanpa iklan, tanpa akun, dan tidak mengirim data anak ke mana pun. " +
-                        "Fitur 🎤 Ucapkan memakai pengenal suara Google yang ada di HP.",
+                        "Kegiatan Ucapkan memakai pengenal suara Google yang ada di HP.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -285,7 +294,7 @@ fun SleepScreen(onParent: () -> Unit) {
     ) {
         Mascot(170.dp, Mood.SLEEPY)
         Spacer(Modifier.height(16.dp))
-        Text("Webby tidur dulu 😴", style = MaterialTheme.typography.headlineMedium)
+        Text("Webby tidur dulu", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
         Text(
             "Waktu bermain hari ini sudah habis.\nSampai jumpa besok, ya!",
@@ -294,6 +303,6 @@ fun SleepScreen(onParent: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(32.dp))
-        BigButton("🔒 Orang tua", onParent, color = W.Card, textColor = W.Ink)
+        BigButton("Orang tua", onParent, color = W.Card, textColor = W.Ink, icon = Icons.Rounded.Lock)
     }
 }

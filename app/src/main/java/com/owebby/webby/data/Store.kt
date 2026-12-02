@@ -77,7 +77,7 @@ class Store(context: Context) {
     fun totalStars(profileId: String): Int = stars[profileId]?.values?.sum() ?: 0
 
     fun stickersUnlocked(profileId: String): Int =
-        (totalStars(profileId) / Content.STARS_PER_STICKER).coerceAtMost(Content.stickers.size)
+        (totalStars(profileId) / Content.STARS_PER_STICKER).coerceAtMost(Content.STICKER_COUNT)
 
     /** Simpan hasil; mengembalikan jumlah stiker baru yang terbuka. */
     fun recordResult(profileId: String, topicKey: String, activity: Activity, earned: Int): Int {
@@ -149,7 +149,7 @@ class Store(context: Context) {
                 Profile(
                     id = o.getString("id"),
                     name = o.getString("name"),
-                    avatar = o.optString("avatar", "🦊"),
+                    avatar = o.optString("avatar", "0"),
                     level = runCatching { Level.valueOf(o.getString("level")) }.getOrDefault(Level.LITTLE),
                 )
             }

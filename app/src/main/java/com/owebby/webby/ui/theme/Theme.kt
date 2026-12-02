@@ -6,8 +6,20 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.owebby.webby.R
+
+/** Font utama — sama dengan Ruangcamp (file .ttf identik). */
+val JakartaSans = FontFamily(
+    Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
+    Font(R.font.plus_jakarta_sans_medium, FontWeight.Medium),
+    Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.plus_jakarta_sans_bold, FontWeight.Bold),
+    Font(R.font.plus_jakarta_sans_extrabold, FontWeight.ExtraBold),
+)
 
 /** Palet Webby — satu sumber warna untuk seluruh app. */
 object W {
@@ -28,14 +40,23 @@ object W {
     val Locked = Color(0xFFD9DCE8)
 }
 
+private fun jk(size: Int, weight: FontWeight, color: androidx.compose.ui.graphics.Color = W.Ink) =
+    TextStyle(fontFamily = JakartaSans, fontSize = size.sp, fontWeight = weight, color = color)
+
+// Semua gaya teks memakai Plus Jakarta Sans. Text() tanpa style mewarisi bodyLarge.
 private val typography = Typography(
-    headlineLarge = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = W.Ink),
-    headlineMedium = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = W.Ink),
-    titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = W.Ink),
-    titleMedium = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = W.Ink),
-    bodyLarge = TextStyle(fontSize = 16.sp, color = W.Ink),
-    bodyMedium = TextStyle(fontSize = 14.sp, color = W.Sub),
-    labelLarge = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold),
+    headlineLarge = jk(30, FontWeight.ExtraBold),
+    headlineMedium = jk(24, FontWeight.ExtraBold),
+    headlineSmall = jk(22, FontWeight.Bold),
+    titleLarge = jk(20, FontWeight.Bold),
+    titleMedium = jk(17, FontWeight.Bold),
+    titleSmall = jk(15, FontWeight.SemiBold),
+    bodyLarge = jk(16, FontWeight.Medium),
+    bodyMedium = jk(14, FontWeight.Medium, W.Sub),
+    bodySmall = jk(12, FontWeight.Medium, W.Sub),
+    labelLarge = jk(16, FontWeight.Bold),
+    labelMedium = jk(14, FontWeight.SemiBold),
+    labelSmall = jk(12, FontWeight.SemiBold),
 )
 
 @Composable

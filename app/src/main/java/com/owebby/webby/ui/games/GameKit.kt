@@ -23,9 +23,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.SlowMotionVideo
+import com.owebby.webby.ui.components.BigButton
 import com.owebby.webby.audio.Speaker
 import com.owebby.webby.data.Content
-import com.owebby.webby.ui.components.RoundIconButton
 import com.owebby.webby.ui.theme.W
 
 /** Hal-hal yang dibutuhkan semua permainan. */
@@ -55,15 +58,21 @@ fun Instruction(text: String) {
     )
 }
 
-/** Tombol 🔊 (normal) dan 🐢 (lambat). */
+/** Tombol dengar (normal) dan pelan. */
 @Composable
 fun SpeakRow(onSpeak: () -> Unit, onSlow: () -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        RoundIconButton("🔊", onSpeak, size = 64.dp, bg = W.PurpleSoft)
-        RoundIconButton("🐢", onSlow, size = 64.dp, bg = W.PurpleSoft)
+        BigButton(
+            "Dengar", onSpeak, Modifier.weight(1f),
+            color = W.PurpleSoft, textColor = W.Purple, icon = Icons.AutoMirrored.Rounded.VolumeUp,
+        )
+        BigButton(
+            "Pelan", onSlow, Modifier.weight(1f),
+            color = W.PurpleSoft, textColor = W.Purple, icon = Icons.Rounded.SlowMotionVideo,
+        )
     }
 }
 

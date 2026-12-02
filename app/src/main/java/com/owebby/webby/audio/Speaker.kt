@@ -43,7 +43,7 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
         pending = null
     }
 
-    /** Ucapkan teks. slow = mode kura-kura 🐢. */
+    /** Ucapkan teks. slow = mode pelan. */
     fun speak(text: String, slow: Boolean = false) {
         if (status != Status.READY) {
             if (status == Status.LOADING) pending = text to slow

@@ -43,7 +43,12 @@ import com.owebby.webby.data.Level
 import com.owebby.webby.data.Topic
 import com.owebby.webby.data.Word
 import com.owebby.webby.data.starsFor
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import com.owebby.webby.ui.components.BigButton
+import com.owebby.webby.ui.components.WebPattern
 import com.owebby.webby.ui.components.Pic
 import com.owebby.webby.ui.components.RoundIconButton
 import com.owebby.webby.ui.components.RoundProgress
@@ -105,7 +110,7 @@ fun FlashcardsGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
                 .padding(bottom = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoundIconButton("◀", { if (i > 0) i-- }, size = 58.dp, bg = if (i > 0) W.Card else W.Bg)
+            RoundIconButton(Icons.Rounded.ChevronLeft, "Sebelumnya", { if (i > 0) i-- }, size = 58.dp, bg = if (i > 0) W.Card else W.Bg, tint = if (i > 0) W.Ink else W.Locked)
             Text(
                 "${i + 1} / ${words.size}",
                 modifier = Modifier.weight(1f),
@@ -113,9 +118,9 @@ fun FlashcardsGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
                 style = MaterialTheme.typography.titleMedium,
             )
             if (i < words.lastIndex) {
-                RoundIconButton("▶", { i++ }, size = 58.dp, bg = W.Yellow)
+                RoundIconButton(Icons.Rounded.ChevronRight, "Berikutnya", { i++ }, size = 58.dp, bg = W.Yellow)
             } else {
-                BigButton("Selesai ✓", { onFinish(3) }, color = W.Green)
+                BigButton("Selesai", { onFinish(3) }, color = W.Green, icon = Icons.Rounded.Check)
             }
         }
     }
@@ -316,7 +321,7 @@ fun MemoryGame(topic: Topic, level: Level, ctx: PlayCtx, onFinish: (Int) -> Unit
                         contentAlignment = Alignment.Center,
                     ) {
                         when {
-                            !faceUp -> Text("🕸️", fontSize = 28.sp)
+                            !faceUp -> WebPattern(Modifier.fillMaxSize())
                             c.isPic -> Pic(c.word, 56.dp)
                             else -> Text(
                                 c.word.en,

@@ -45,6 +45,10 @@ import com.owebby.webby.data.Level
 import com.owebby.webby.data.Topic
 import com.owebby.webby.data.Word
 import com.owebby.webby.data.starsFor
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Mic
 import com.owebby.webby.ui.components.BigButton
 import com.owebby.webby.ui.components.Pic
 import com.owebby.webby.ui.components.rememberShaker
@@ -323,7 +327,7 @@ fun SpeakGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
     }
 
     GameColumn(idx, items.size) {
-        Instruction("Dengarkan dulu, lalu tekan 🎤 dan ucapkan")
+        Instruction("Dengarkan dulu, lalu tekan tombol mikrofon dan ucapkan")
         Column(
             Modifier
                 .fillMaxWidth()
@@ -356,7 +360,7 @@ fun SpeakGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
             BigButton("Selesai", { onFinish(1) }, Modifier.fillMaxWidth())
         } else {
             BigButton(
-                if (ok) "Hebat! ✓" else "🎤  Ucapkan",
+                if (ok) "Hebat!" else "Ucapkan",
                 onClick = {
                     if (ok) return@BigButton
                     ctx.speaker.stop()
@@ -374,6 +378,7 @@ fun SpeakGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth(),
                 color = if (ok) W.Green else W.Purple,
+                icon = if (ok) Icons.Rounded.Check else Icons.Rounded.Mic,
             )
             heard?.let {
                 Spacer(Modifier.height(12.dp))
@@ -381,7 +386,7 @@ fun SpeakGame(topic: Topic, ctx: PlayCtx, onFinish: (Int) -> Unit) {
             }
             if (attempts >= 2 && !ok) {
                 Spacer(Modifier.height(12.dp))
-                BigButton("Lewati ➜", { next(countMistake = true) }, Modifier.fillMaxWidth(), color = W.Card, textColor = W.Ink)
+                BigButton("Lewati", { next(countMistake = true) }, Modifier.fillMaxWidth(), color = W.Card, textColor = W.Ink, icon = Icons.Rounded.ChevronRight)
             }
         }
     }

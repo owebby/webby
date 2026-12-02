@@ -25,7 +25,6 @@ data class Topic(
     val key: String,
     val en: String,
     val id: String,
-    val emoji: String,
     val color: Long,
     val words: List<Word>,
     val sentences: List<Sentence>,
@@ -43,7 +42,7 @@ object Content {
 
     val topics: List<Topic> = listOf(
         Topic(
-            "animals", "Animals", "Hewan", "🐱", 0xFFFFE0B2,
+            "animals", "Animals", "Hewan", 0xFFFFE0B2,
             listOf(
                 w("cat", "kucing", "🐱"), w("dog", "anjing", "🐶"), w("bird", "burung", "🐦"),
                 w("fish", "ikan", "🐟"), w("rabbit", "kelinci", "🐰"), w("cow", "sapi", "🐮"),
@@ -59,7 +58,7 @@ object Content {
             ),
         ),
         Topic(
-            "colors", "Colors", "Warna", "🎨", 0xFFF8BBD0,
+            "colors", "Colors", "Warna", 0xFFF8BBD0,
             listOf(
                 c("red", "merah", 0xFFE53935), c("blue", "biru", 0xFF1E88E5),
                 c("yellow", "kuning", 0xFFFDD835), c("green", "hijau", 0xFF43A047),
@@ -77,7 +76,7 @@ object Content {
             ),
         ),
         Topic(
-            "numbers", "Numbers", "Angka", "🔢", 0xFFC5CAE9,
+            "numbers", "Numbers", "Angka", 0xFFC5CAE9,
             listOf(
                 w("one", "satu", "1"), w("two", "dua", "2"), w("three", "tiga", "3"),
                 w("four", "empat", "4"), w("five", "lima", "5"), w("six", "enam", "6"),
@@ -93,7 +92,7 @@ object Content {
             ),
         ),
         Topic(
-            "fruits", "Fruits", "Buah", "🍎", 0xFFFFCDD2,
+            "fruits", "Fruits", "Buah", 0xFFFFCDD2,
             listOf(
                 w("apple", "apel", "🍎"), w("banana", "pisang", "🍌"), w("orange", "jeruk", "🍊"),
                 w("grapes", "anggur", "🍇"), w("strawberry", "stroberi", "🍓"), w("watermelon", "semangka", "🍉"),
@@ -109,7 +108,7 @@ object Content {
             ),
         ),
         Topic(
-            "food", "Food & Drinks", "Makanan & Minuman", "🍕", 0xFFFFF9C4,
+            "food", "Food & Drinks", "Makanan & Minuman", 0xFFFFF9C4,
             listOf(
                 w("bread", "roti", "🍞"), w("rice", "nasi", "🍚"), w("egg", "telur", "🥚"),
                 w("milk", "susu", "🥛"), w("water", "air", "💧"), w("cake", "kue", "🍰"),
@@ -125,7 +124,7 @@ object Content {
             ),
         ),
         Topic(
-            "body", "My Body", "Tubuhku", "✋", 0xFFFFE0E0,
+            "body", "My Body", "Tubuhku", 0xFFFFE0E0,
             listOf(
                 w("face", "wajah", "😀"), w("eye", "mata", "👁️"), w("ear", "telinga", "👂"),
                 w("nose", "hidung", "👃"), w("mouth", "mulut", "👄"), w("tongue", "lidah", "👅"),
@@ -141,7 +140,7 @@ object Content {
             ),
         ),
         Topic(
-            "family", "Family", "Keluarga", "👪", 0xFFD1C4E9,
+            "family", "Family", "Keluarga", 0xFFD1C4E9,
             listOf(
                 w("mother", "ibu", "👩"), w("father", "ayah", "👨"), w("baby", "bayi", "👶"),
                 w("brother", "saudara laki-laki", "👦"), w("sister", "saudara perempuan", "👧"),
@@ -156,7 +155,7 @@ object Content {
             ),
         ),
         Topic(
-            "home", "My Home", "Rumahku", "🏠", 0xFFDCEDC8,
+            "home", "My Home", "Rumahku", 0xFFDCEDC8,
             listOf(
                 w("house", "rumah", "🏠"), w("door", "pintu", "🚪"), w("bed", "tempat tidur", "🛏️"),
                 w("key", "kunci", "🔑"), w("light", "lampu", "💡"), w("bath", "bak mandi", "🛁"),
@@ -172,7 +171,7 @@ object Content {
             ),
         ),
         Topic(
-            "school", "School", "Sekolah", "🎒", 0xFFB3E5FC,
+            "school", "School", "Sekolah", 0xFFB3E5FC,
             listOf(
                 w("book", "buku", "📚"), w("pencil", "pensil", "✏️"), w("pen", "pulpen", "🖊️"),
                 w("bag", "tas", "🎒"), w("scissors", "gunting", "✂️"), w("ruler", "penggaris", "📏"),
@@ -188,7 +187,7 @@ object Content {
             ),
         ),
         Topic(
-            "clothes", "Clothes", "Pakaian", "👕", 0xFFB2DFDB,
+            "clothes", "Clothes", "Pakaian", 0xFFB2DFDB,
             listOf(
                 w("shirt", "kemeja", "👕"), w("pants", "celana", "👖"), w("dress", "gaun", "👗"),
                 w("hat", "topi", "👒"), w("shoe", "sepatu", "👟"), w("boot", "sepatu bot", "👢"),
@@ -204,7 +203,7 @@ object Content {
             ),
         ),
         Topic(
-            "transport", "Transport", "Kendaraan", "🚗", 0xFFBBDEFB,
+            "transport", "Transport", "Kendaraan", 0xFFBBDEFB,
             listOf(
                 w("car", "mobil", "🚗"), w("bus", "bus", "🚌"), w("train", "kereta", "🚆"),
                 w("plane", "pesawat", "✈️"), w("boat", "perahu", "⛵"), w("bike", "sepeda", "🚲"),
@@ -220,7 +219,7 @@ object Content {
             ),
         ),
         Topic(
-            "actions", "Actions", "Kegiatan", "🏃", 0xFFFFECB3,
+            "actions", "Actions", "Kegiatan", 0xFFFFECB3,
             listOf(
                 w("run", "berlari", "🏃"), w("walk", "berjalan", "🚶"), w("swim", "berenang", "🏊"),
                 w("eat", "makan", "🍽️"), w("drink", "minum", "🥛"), w("sleep", "tidur", "😴"),
@@ -236,7 +235,7 @@ object Content {
             ),
         ),
         Topic(
-            "nature", "Nature", "Alam", "🌈", 0xFFC8E6C9,
+            "nature", "Nature", "Alam", 0xFFC8E6C9,
             listOf(
                 w("sun", "matahari", "☀️"), w("moon", "bulan", "🌙"), w("star", "bintang", "⭐"),
                 w("cloud", "awan", "☁️"), w("rain", "hujan", "🌧️"), w("snow", "salju", "❄️"),
@@ -255,15 +254,9 @@ object Content {
 
     fun topic(key: String): Topic = topics.first { it.key == key }
 
-    /** Hadiah stiker: 1 stiker tiap [STARS_PER_STICKER] bintang. */
+    /** Hadiah stiker: 1 stiker tiap [STARS_PER_STICKER] bintang (gambar stiker ada di ui/WebbyIcons.kt). */
     const val STARS_PER_STICKER = 5
-    val stickers: List<String> = listOf(
-        "🐶", "🐱", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮",
-        "🐷", "🐸", "🐵", "🐔", "🐧", "🐦", "🦉", "🦄", "🐝", "🦋",
-        "🐢", "🐙", "🐬", "🐳", "🦀", "🌻", "🍦", "🚀", "🌈", "🏆",
-    )
-
-    val avatars: List<String> = listOf("🦊", "🐼", "🐯", "🐰", "🐨", "🦁", "🐸", "🐵", "🦄", "🐧")
+    const val STICKER_COUNT = 30
 
     val praise = listOf("Great job!", "Well done!", "Awesome!", "You got it!", "Super!", "Excellent!")
     val tryAgain = listOf("Try again!", "Oops, try again!", "Almost! Try again!")

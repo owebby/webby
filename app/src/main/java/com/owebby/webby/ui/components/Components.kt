@@ -22,6 +22,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,15 +40,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.owebby.webby.data.Profile
 import com.owebby.webby.data.Word
+import com.owebby.webby.ui.Sticker
+import com.owebby.webby.ui.avatarColor
 import com.owebby.webby.ui.theme.W
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 enum class Mood { HAPPY, CHEER, SLEEPY }
 
@@ -148,9 +158,11 @@ fun BigButton(
     color: Color = W.Purple,
     textColor: Color = Color.White,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
 ) {
     val bg = if (enabled) color else W.Locked
-    Box(
+    val fg = if (enabled) textColor else W.Sub
+    Row(
         modifier
             .height(58.dp)
             .shadow(if (enabled) 3.dp else 0.dp, RoundedCornerShape(20.dp))
@@ -158,20 +170,27 @@ fun BigButton(
             .background(bg)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 20.dp),
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, color = if (enabled) textColor else W.Sub, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        if (icon != null) {
+            Icon(icon, null, tint = fg, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text, color = fg, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
     }
 }
 
-/** Tombol bulat kecil (kembali, speaker, dll). */
+/** Tombol bulat berisi ikon (speaker, kunci, navigasi kartu, dll). */
 @Composable
 fun RoundIconButton(
-    label: String,
+    icon: ImageVector,
+    contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 48.dp,
     bg: Color = W.Card,
+    tint: Color = W.Ink,
 ) {
     Box(
         modifier
@@ -182,51 +201,133 @@ fun RoundIconButton(
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontSize = (size.value * 0.42f).sp, color = W.Ink, fontWeight = FontWeight.Bold)
+        Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(size * 0.5f))
     }
 }
 
+/** Bilah atas. Tombol kembali = chevron kiri polos, seperti Ruangcamp. */
 @Composable
 fun TopBar(title: String, onBack: (() -> Unit)?, trailing: @Composable () -> Unit = {}) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .height(60.dp)
+            .padding(start = if (onBack != null) 4.dp else 20.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            RoundIconButton("←", onBack, size = 44.dp)
-            Spacer(Modifier.width(12.dp))
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.ChevronLeft, "Kembali", tint = W.Ink, modifier = Modifier.size(34.dp))
+            }
+            Spacer(Modifier.width(2.dp))
         }
-        Text(title, style = androidx.compose.material3.MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        Text(
+            title,
+            style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            modifier = Modifier.weight(1f),
+        )
         trailing()
     }
 }
 
 @Composable
-fun StarRow(count: Int, max: Int = 3, size: Dp = 18.dp) {
-    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+fun StarRow(count: Int, max: Int = 3, size: Dp = 20.dp) {
+    Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
         repeat(max) { i ->
-            Text(
-                "★",
-                fontSize = size.value.sp,
-                color = if (i < count) W.Star else W.Locked,
+            Icon(
+                Icons.Rounded.Star, null,
+                tint = if (i < count) W.Star else W.Locked,
+                modifier = Modifier.size(size),
             )
         }
     }
 }
 
-/** Pil kecil berisi angka + ikon (bintang, streak). */
+/** Pil kecil: ikon + angka (bintang, streak). */
 @Composable
-fun Chip(text: String, bg: Color = W.Card) {
-    Box(
+fun Chip(text: String, icon: ImageVector? = null, tint: Color = W.Star, bg: Color = W.Card) {
+    Row(
         Modifier
             .clip(RoundedCornerShape(50))
             .background(bg)
             .border(1.dp, W.Line, RoundedCornerShape(50))
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(start = if (icon != null) 8.dp else 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+        }
         Text(text, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = W.Ink)
+    }
+}
+
+/** Avatar anak: lingkaran warna + inisial nama. */
+@Composable
+fun Avatar(profile: Profile, size: Dp, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(avatarColor(profile)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            profile.name.trim().take(1).uppercase().ifEmpty { "?" },
+            color = Color.White,
+            fontSize = (size.value * 0.44f).sp,
+            fontWeight = FontWeight.ExtraBold,
+        )
+    }
+}
+
+/** Stiker: ikon putih dalam lingkaran berwarna (abu-abu kalau masih terkunci). */
+@Composable
+fun StickerBadge(sticker: Sticker, size: Dp, unlocked: Boolean, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(if (unlocked) sticker.color else W.Locked),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            sticker.icon, if (unlocked) sticker.name else null,
+            tint = if (unlocked) Color.White else Color.White.copy(alpha = 0.7f),
+            modifier = Modifier.size(size * 0.55f),
+        )
+    }
+}
+
+/** Motif jaring laba-laba untuk punggung kartu memory (identitas Webby). */
+@Composable
+fun WebPattern(modifier: Modifier = Modifier, color: Color = Color.White.copy(alpha = 0.55f)) {
+    Canvas(modifier) {
+        val c = Offset(size.width / 2, size.height / 2)
+        val r = size.minDimension * 0.42f
+        val spokes = 8
+        val stroke = 1.6.dp.toPx()
+        for (i in 0 until spokes) {
+            val ang = (Math.PI * 2 * i / spokes).toFloat()
+            drawLine(color, c, Offset(c.x + r * cos(ang), c.y + r * sin(ang)), stroke)
+        }
+        for (ring in 1..3) {
+            val rr = r * ring / 3f
+            val path = Path()
+            for (i in 0..spokes) {
+                val ang = (Math.PI * 2 * i / spokes).toFloat()
+                val pt = Offset(c.x + rr * cos(ang), c.y + rr * sin(ang))
+                if (i == 0) path.moveTo(pt.x, pt.y) else path.lineTo(pt.x, pt.y)
+            }
+            drawPath(path, color, style = Stroke(stroke))
+        }
     }
 }
 

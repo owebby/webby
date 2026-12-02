@@ -1,24 +1,23 @@
 package com.owebby.webby.data
 
-enum class Level(val emoji: String, val title: String, val ages: String) {
-    LITTLE("🐣", "Little", "4–6 tahun"),
-    EXPLORER("🦊", "Explorer", "7–9 tahun"),
-    STAR("🦁", "Star", "10–12 tahun"),
+enum class Level(val title: String, val ages: String) {
+    LITTLE("Little", "4–6 tahun"),
+    EXPLORER("Explorer", "7–9 tahun"),
+    STAR("Star", "10–12 tahun"),
 }
 
 enum class Activity(
-    val emoji: String,
     val title: String,
     val hint: String,
     val minLevel: Level,
 ) {
-    FLASHCARDS("🃏", "Kartu Kata", "Lihat, dengar, dan tirukan", Level.LITTLE),
-    LISTEN("👂", "Dengar & Pilih", "Dengarkan, lalu ketuk gambarnya", Level.LITTLE),
-    MEMORY("🧩", "Cocokkan Kartu", "Temukan pasangan gambar & kata", Level.LITTLE),
-    PICTURE("🔤", "Tebak Kata", "Pilih tulisan yang benar", Level.EXPLORER),
-    SPELL("✏️", "Eja Kata", "Susun hurufnya", Level.EXPLORER),
-    SENTENCE("🧱", "Susun Kalimat", "Susun kata jadi kalimat", Level.STAR),
-    SPEAK("🎤", "Ucapkan", "Ayo bicara bahasa Inggris", Level.STAR);
+    FLASHCARDS("Kartu Kata", "Lihat, dengar, dan tirukan", Level.LITTLE),
+    LISTEN("Dengar & Pilih", "Dengarkan, lalu ketuk gambarnya", Level.LITTLE),
+    MEMORY("Cocokkan Kartu", "Temukan pasangan gambar & kata", Level.LITTLE),
+    PICTURE("Tebak Kata", "Pilih tulisan yang benar", Level.EXPLORER),
+    SPELL("Eja Kata", "Susun hurufnya", Level.EXPLORER),
+    SENTENCE("Susun Kalimat", "Susun kata jadi kalimat", Level.STAR),
+    SPEAK("Ucapkan", "Ayo bicara bahasa Inggris", Level.STAR);
 
     fun availableFor(level: Level) = level.ordinal >= minLevel.ordinal
 }

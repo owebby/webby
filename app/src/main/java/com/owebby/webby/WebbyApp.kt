@@ -169,7 +169,7 @@ fun WebbyApp(store: Store, speaker: Speaker) {
                         replaceTop(Screen.Result(topic.key, screen.activity, stars, newStickers))
                     }
                     Column(Modifier.fillMaxSize()) {
-                        TopBar("${screen.activity.emoji}  ${screen.activity.title}", { back() })
+                        TopBar(screen.activity.title, { back() })
                         when (screen.activity) {
                             Activity.FLASHCARDS -> FlashcardsGame(topic, ctx, finish)
                             Activity.LISTEN -> ListenGame(topic, p.level, ctx, finish)
