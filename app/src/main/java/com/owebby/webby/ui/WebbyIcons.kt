@@ -1,6 +1,8 @@
 package com.owebby.webby.ui
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.Abc
 import androidx.compose.material.icons.rounded.Anchor
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -86,6 +88,8 @@ val Activity.icon: ImageVector
         Activity.SPELL -> Icons.Rounded.Spellcheck
         Activity.SENTENCE -> Icons.Rounded.Reorder
         Activity.SPEAK -> Icons.Rounded.Mic
+        Activity.STORY -> Icons.AutoMirrored.Rounded.MenuBook
+        Activity.REVIEW -> Icons.Rounded.Autorenew
     }
 
 fun topicIcon(key: String): ImageVector = when (key) {
