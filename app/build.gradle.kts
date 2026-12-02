@@ -12,8 +12,12 @@ android {
         applicationId = "com.owebby.webby"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // Nomor versi naik otomatis tiap build CI (GITHUB_RUN_NUMBER), supaya APK baru
+        // selalu bisa dipasang langsung di atas versi lama (update, bukan uninstall).
+        // Android menolak APK dengan versionCode lebih kecil dari yang terpasang.
+        val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionCode = build
+        versionName = "1.0.$build"
     }
 
     signingConfigs {
